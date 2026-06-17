@@ -1,0 +1,93 @@
+digraph MLOpsArchitecture {
+  rankdir=TB;
+  fontname="Helvetica";
+  node [fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+
+  // ---------- Config (single source of truth) ----------
+  subgraph cluster_config {
+    label="Config Layer";
+    color="#6a51a3"; style=rounded; fontcolor="#6a51a3";
+    config [label="config/config.yaml\n(features, hyperparams, paths)", shape=note, style=filled, fillcolor="#efedf5"];
+  }
+
+  // ---------- Data ----------
+  subgraph cluster_data {
+    label="Data Layer  (src/housing/data.py)";
+    color="#2171b5"; style=rounded; fontcolor="#2171b5";
+    acquire   [label="Data Acquisition\n(fetch_california_housing)"];
+    validate  [label="Schema Validation\n& Quality Checks"];
+    clean     [label="Cleansing\n(IQR Outlier Removal)"];
+    acquire -> validate -> clean;
+  }
+
+  // ---------- Features ----------
+  subgraph cluster_feat {
+    label="Feature Layer  (features.py)";
+    color="#238b45"; style=rounded; fontcolor="#238b45";
+    engineer [label="Feature Engineering\n(RoomsPerHousehold,\nBedroomsPerRoom)"];
+    select   [label="Feature Selection\n(5 selected features)"];
+    engineer -> select;
+  }
+
+  // ---------- Training ----------
+  subgraph cluster_train {
+    label="Training Layer  (train.py / model.py)";
+    color="#cb181d"; style=rounded; fontcolor="#cb181d";
+    pipeline [label="Pipeline\n(StandardScaler + XGBoost)"];
+    cv       [label="Cross-Validation\n(5-fold)"];
+    evaluate [label="Evaluation\n(MSE / RMSE / MAE / R²)"];
+    pipeline -> cv -> evaluate;
+  }
+
+  // ---------- Artifacts & Tracking ----------
+  subgraph cluster_artifacts {
+    label="Artifacts & Tracking";
+    color="#8c510a"; style=rounded; fontcolor="#8c510a";
+    model_art [label="model.joblib\n+ metrics.json", shape=box, style=filled, fillcolor="#f6e8c3"];
+    mlflow    [label="MLflow\n(params, metrics, runs)", shape=cylinder, style=filled, fillcolor="#f6e8c3"];
+  }
+
+  // ---------- Serving ----------
+  subgraph cluster_serve {
+    label="Serving Layer";
+    color="#d94801"; style=rounded; fontcolor="#d94801";
+    predict  [label="predict.py\n(load + inference)"];
+    api      [label="FastAPI\n/health  /predict"];
+    docker   [label="Docker\n(uvicorn container)", shape=box3d];
+    predict -> api -> docker;
+  }
+
+  // ---------- Optional AWS ----------
+  subgraph cluster_aws {
+    label="Optional: AWS Deployment  (scripts/deploy_sagemaker.py)";
+    color="#737373"; style="rounded,dashed"; fontcolor="#737373";
+    sm_train [label="SageMaker\nTraining Job", style=dashed];
+    sm_batch [label="Batch Transform /\nReal-time Endpoint", style=dashed];
+    s3       [label="S3\n(data + artifacts)", shape=box, style=dashed];
+    sm_train -> sm_batch;
+    sm_train -> s3 [style=dashed];
+  }
+
+  // ---------- CI/CD ----------
+  subgraph cluster_ci {
+    label="CI/CD";
+    color="#54278f"; style=rounded; fontcolor="#54278f";
+    ci    [label="GitHub Actions\n(.github/workflows/ci.yml)"];
+    tests [label="pytest\n(unit + e2e) + ruff"];
+    ci -> tests;
+  }
+
+  // ---------- cross-layer flow ----------
+  config -> acquire   [style=dotted, color="#6a51a3", label="drives"];
+  config -> pipeline  [style=dotted, color="#6a51a3"];
+
+  clean    -> engineer;
+  select   -> pipeline;
+  evaluate -> model_art;
+  evaluate -> mlflow;
+  model_art -> predict;
+
+  select   -> sm_train [style=dashed, color="#737373", label="optional"];
+  tests    -> pipeline [style=dotted, color="#54278f", label="smoke-trains"];
+}

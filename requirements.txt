@@ -1,0 +1,14 @@
+# Core runtime + dev dependencies. For optional extras (mlflow, aws, viz),
+# install the package extras instead:  pip install -e ".[tracking,aws,viz,dev]"
+numpy
+pandas
+scikit-learn
+xgboost
+joblib
+pyyaml
+fastapi
+uvicorn[standard]
+pydantic>=2
+mlflow
+pytest
+httpx

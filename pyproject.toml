@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "california-housing-mlops"
+version = "0.1.0"
+description = "End-to-end MLOps pipeline for California housing price prediction (XGBoost)."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Anvitha Hiriadka" }]
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "xgboost",
+    "joblib",
+    "pyyaml",
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic>=2",
+]
+
+[project.optional-dependencies]
+tracking = ["mlflow"]
+aws = ["sagemaker", "boto3"]
+viz = ["matplotlib", "seaborn"]
+dev = ["pytest", "httpx", "ruff"]
+
+[project.scripts]
+housing-train = "housing.train:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+markers = ["slow: end-to-end tests that fetch data and fit a model"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110

@@ -1,0 +1,63 @@
+data:
+  # The dataset is fetched from sklearn (fetch_california_housing); no raw file needed.
+  target_column: median_house_value
+  target_scale: 100000          # sklearn target is in $100k units; scale to dollars
+  test_size: 0.2
+  random_state: 42
+
+  expected_columns:
+    - MedInc
+    - HouseAge
+    - AveRooms
+    - AveBedrms
+    - Population
+    - AveOccup
+    - Latitude
+    - Longitude
+    - median_house_value
+
+  outlier_columns:
+    - MedInc
+    - AveRooms
+    - AveBedrms
+    - Population
+    - AveOccup
+    - median_house_value
+
+features:
+  # Final feature set chosen via SelectKBest + correlation analysis in the notebook.
+  selected:
+    - MedInc
+    - AveRooms
+    - AveBedrms
+    - AveOccup
+    - BedroomsPerRoom
+
+model:
+  name: xgboost                 # one of: xgboost, linear
+  xgboost:
+    n_estimators: 100
+    learning_rate: 0.1
+    max_depth: 5
+    random_state: 42
+    objective: "reg:squarederror"
+
+training:
+  cv_folds: 5
+
+paths:
+  model_dir: models
+  model_file: models/model.joblib
+  metrics_file: models/metrics.json
+
+mlflow:
+  experiment_name: california-housing
+  tracking_uri: ""              # empty -> local ./mlruns
+
+# Optional AWS SageMaker deployment (only used by scripts/deploy_sagemaker.py)
+aws:
+  enabled: false
+  region: us-east-1
+  bucket: ""                    # empty -> SageMaker default bucket
+  key_prefix: california-housing
+  instance_type: ml.m5.large
