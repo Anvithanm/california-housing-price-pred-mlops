@@ -1,9 +1,8 @@
 # California Housing — MLOps Project
 
 End-to-end machine learning project that predicts the median house value for
-California districts using an **XGBoost regressor**. Refactored from a Jupyter
-notebook ([notebooks/Assignment_5_ML_Pipeline.ipynb](notebooks/Assignment_5_ML_Pipeline.ipynb))
-into a modular, tested, and deployable MLOps pipeline.
+California districts using an **XGBoost regressor**.
+A modular, tested, and deployable MLOps pipeline.
 
 ## What it does
 
